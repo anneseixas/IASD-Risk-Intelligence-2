@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IASD Risk Intelligence — América do Sul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#f7f4ef;--cream2:#eee9e0;--cream3:#e4ddd1;
+  --ink:#1a1714;--ink2:#3d3830;--ink3:#6b6358;--ink4:#9c9389;
+  --gold:#b8860b;--gold2:#d4a017;--gold-light:#f5e6c0;--gold-pale:#faf5e8;
+  --red:#8b1a1a;--red2:#c0392b;--red-light:#f5e0e0;
+  --orange:#8b4513;--orange-light:#f5ece0;
+  --blue:#1a3a5c;--blue-light:#e0eaf5;
+  --green:#1a4a2e;--green-light:#e0f0e8;
+  --border:rgba(26,23,20,.10);--border2:rgba(26,23,20,.18);
+  --shadow:0 2px 16px rgba(26,23,20,.08);
+  --r:10px;--r-lg:16px;
+  --serif:'Instrument Serif',Georgia,serif;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --mono:'DM Mono',monospace;
+  --tr:.18s cubic-bezier(.4,0,.2,1);
+}
+html{font-size:15px}
+body{font-family:var(--sans);background:var(--cream);color:var(--ink);min-height:100vh;line-height:1.6}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--cream2)}
+::-webkit-scrollbar-thumb{background:var(--cream3);border-radius:99px}
+.app{display:flex;height:100vh;overflow:hidden}
+/* SIDEBAR */
+.sidebar{width:236px;background:var(--ink);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;transition:width var(--tr),transform var(--tr);position:relative;z-index:100}
+.sidebar.collapsed{width:52px}
+.sidebar.collapsed .slogo-title,.sidebar.collapsed .slogo-sub,.sidebar.collapsed .snav-lbl,.sidebar.collapsed .sitem span,.sidebar.collapsed .sfoot span{display:none}
+.sidebar.collapsed .sitem{justify-content:center;padding:9px 0}
+.sidebar.collapsed .sitem i{width:auto;margin:0}
+.sidebar.collapsed .slogo{padding:14px 10px}
+.sidebar.collapsed .slogo-icon{margin:0 auto 0}
+.sidebar-toggle{position:absolute;top:16px;right:-14px;width:28px;height:28px;background:var(--ink);border:1px solid rgba(255,255,255,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:101;transition:var(--tr);color:rgba(255,255,255,.45)}
+.sidebar-toggle:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.sidebar-toggle i{font-size:13px;transition:transform var(--tr)}
+.sidebar.collapsed .sidebar-toggle i{transform:rotate(180deg)}
+.slogo{padding:22px 18px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.slogo-icon{width:32px;height:32px;background:var(--gold);border-radius:7px;display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+.slogo-icon i{font-size:16px;color:var(--ink)}
+.slogo-title{font-family:var(--serif);font-size:15px;color:#fff;line-height:1.2}
+.slogo-sub{font-size:10px;color:rgba(255,255,255,.28);margin-top:3px;font-family:var(--mono);letter-spacing:.04em}
+.snav{flex:1;padding:12px 8px}
+.snav-lbl{font-size:9px;font-weight:600;letter-spacing:.12em;color:rgba(255,255,255,.22);text-transform:uppercase;padding:10px 10px 4px}
+.sitem{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:7px;cursor:pointer;color:rgba(255,255,255,.4);font-size:12px;transition:var(--tr);margin-bottom:2px;border:1px solid transparent}
+.sitem i{font-size:15px;width:17px;text-align:center;flex-shrink:0}
+.sitem:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.75)}
+.sitem.on{background:rgba(184,134,11,.15);border-color:rgba(184,134,11,.25);color:var(--gold2)}
+.sfoot{padding:12px 18px;border-top:1px solid rgba(255,255,255,.06);font-size:11px;color:rgba(255,255,255,.22);white-space:nowrap;overflow:hidden}
+/* RESPONSIVE */
+@media(max-width:900px){
+  .sidebar{position:fixed;top:0;left:0;height:100vh;transform:translateX(0);z-index:200;box-shadow:4px 0 24px rgba(0,0,0,.3)}
+  .sidebar.collapsed{transform:translateX(-100%)}
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:199}
+  .sidebar-overlay.on{display:block}
+  .main{width:100%}
+  .g2{grid-template-columns:1fr}
+  .g3{grid-template-columns:1fr 1fr}
+  .g4{grid-template-columns:1fr 1fr}
+  .row{flex-direction:column;gap:10px}
+  .row .fg{margin-bottom:0}
+  .topbar{padding:12px 16px}
+  .content{padding:16px}
+  .mobile-toggle{display:flex!important}
+}
+@media(max-width:600px){
+  .g3{grid-template-columns:1fr}
+  .g4{grid-template-columns:1fr 1fr}
+  .tbar-title{font-size:15px}
+}
+.pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:#4caf7d;margin-right:5px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--cream);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.tbar-icon{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:var(--gold-pale);border:1px solid var(--gold-light)}
+.tbar-icon i{font-size:16px;color:var(--gold)}
+.tbar-title{font-family:var(--serif);font-size:18px;color:var(--ink)}
+.tbar-sub{font-size:11px;color:var(--ink4);margin-top:1px}
+.tbar-actions{margin-left:auto;display:flex;gap:7px}
+.content{flex:1;overflow-y:auto;padding:24px}
+/* PAGES */
+.page{display:none}
+.page.on{display:block;animation:fi .15s ease}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.csm{background:var(--cream);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;margin-bottom:8px}
+.ct{font-family:var(--serif);font-size:15px;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.ct i{color:var(--gold);font-size:17px}
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* METRICS */
+.met{background:var(--cream);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.ml{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);margin-bottom:5px}
+.mv{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--ink);line-height:1}
+.ms{font-size:11px;color:var(--ink4);margin-top:4px}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:7px;font-size:13px;font-family:var(--sans);cursor:pointer;transition:var(--tr);border:1px solid var(--border2);background:#fff;color:var(--ink2);font-weight:500}
+.btn:hover{background:var(--cream)}
+.btn:active{transform:scale(.98)}
+.btn-gold{background:var(--gold);color:#fff;border-color:transparent}
+.btn-gold:hover{background:var(--gold2)}
+.btn-sm{padding:5px 11px;font-size:12px}
+/* FORMS */
+.fg{margin-bottom:13px}
+label{display:block;font-size:12px;font-weight:600;color:var(--ink3);margin-bottom:5px;letter-spacing:.02em}
+input[type=text],input[type=url],textarea,select{width:100%;padding:9px 12px;background:var(--cream);border:1px solid var(--border2);border-radius:7px;color:var(--ink);font-family:var(--sans);font-size:13px;outline:none;transition:border-color var(--tr)}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);background:#fff}
+textarea{resize:vertical;line-height:1.6}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6358' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:34px;appearance:none}
+.row{display:flex;gap:12px}.row .fg{flex:1;margin-bottom:0}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;border:.5px solid}
+.b-c{background:var(--red-light);color:var(--red);border-color:rgba(139,26,26,.2)}
+.b-a{background:var(--orange-light);color:var(--orange);border-color:rgba(139,69,19,.2)}
+.b-m{background:var(--blue-light);color:var(--blue);border-color:rgba(26,58,92,.2)}
+.b-b{background:var(--green-light);color:var(--green);border-color:rgba(26,74,46,.2)}
+/* OUTPUT */
+.out{background:var(--cream);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;font-size:13px;color:var(--ink2);line-height:1.8;white-space:pre-wrap;min-height:60px}
+/* LOADING */
+.ld{display:flex;align-items:center;gap:9px;color:var(--ink4);font-size:13px;padding:16px 0}
+.sp{width:16px;height:16px;border:2px solid var(--cream3);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* PROGRESS */
+.pb{height:4px;background:var(--cream3);border-radius:99px;overflow:hidden;margin-top:5px}
+.pf{height:100%;border-radius:99px;transition:width .4s}
+/* RISK ROWS */
+.rr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--border)}
+.rr:last-child{border-bottom:none}
+.rd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{padding:9px 12px;text-align:left;font-size:10px;font-weight:600;color:var(--ink4);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border2);background:var(--cream)}
+tbody td{padding:10px 12px;border-bottom:.5px solid var(--border);color:var(--ink3);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--cream)}
+/* TAGS */
+.tag{display:inline-flex;padding:3px 9px;border:.5px solid var(--border2);border-radius:99px;font-size:11px;color:var(--ink4);cursor:pointer;margin:0 3px 3px 0;transition:var(--tr)}
+.tag:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-pale)}
+/* ALERT */
+.al{padding:11px 14px;border-radius:var(--r);font-size:13px;display:flex;gap:9px;margin-bottom:12px;line-height:1.5;border:.5px solid}
+.al i{flex-shrink:0;margin-top:1px;font-size:15px}
+.al-w{background:var(--gold-pale);border-color:rgba(184,134,11,.25);color:#6b5000}
+.al-i{background:var(--blue-light);border-color:rgba(26,58,92,.2);color:var(--blue)}
+.al-s{background:var(--green-light);border-color:rgba(26,74,46,.2);color:var(--green)}
+/* DIVIDER */
+.dv{height:.5px;background:var(--border);margin:14px 0}
+/* LINK CHIP */
+.lc{display:flex;align-items:center;gap:7px;padding:7px 10px;background:var(--cream);border:.5px solid var(--border2);border-radius:7px;margin-bottom:5px;font-size:12px}
+.lc a{color:var(--blue);text-decoration:none;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc a:hover{text-decoration:underline}
+.lrm{cursor:pointer;color:var(--ink4);font-size:13px;flex-shrink:0}
+.lrm:hover{color:var(--red2)}
+/* BRIDGE */
+.bridge{background:var(--cream);border:.5px solid var(--border2);border-radius:var(--r);padding:14px;margin-top:10px}
+.bstep{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink3);margin-bottom:7px}
+.bstep:last-child{margin-bottom:0}
+.bnum{width:18px;height:18px;border-radius:50%;background:#fff;border:.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;color:var(--ink)}
+/* KEYWORD CHIPS */
+.kw-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.kw-chip{display:flex;align-items:center;gap:6px;padding:7px 13px;border:.5px solid var(--border2);border-radius:var(--r);font-size:12px;cursor:pointer;transition:var(--tr);background:#fff;color:var(--ink3);user-select:none}
+.kw-chip:hover{border-color:var(--gold);color:var(--ink)}
+.kw-chip.on{border-color:var(--gold);background:var(--gold-pale);color:var(--gold);font-weight:500}
+.kw-chip i{font-size:14px;flex-shrink:0}
+.kw-info{font-size:11px;color:var(--ink4);margin-bottom:8px}
+/* QUIZ */
+.qo{padding:10px 14px;border:.5px solid var(--border2);border-radius:7px;cursor:pointer;margin-bottom:7px;font-size:13px;color:var(--ink3);transition:var(--tr)}
+.qo:hover{border-color:var(--gold);background:var(--gold-pale);color:var(--ink)}
+.qo.ok{border-color:var(--green);background:var(--green-light);color:var(--green);pointer-events:none}
+.qo.no{border-color:var(--red2);background:var(--red-light);color:var(--red);pointer-events:none}
+.qo.sc{border-color:var(--green);background:var(--green-light);color:var(--green);pointer-events:none}
+.qo.ds{pointer-events:none;opacity:.6}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-toggle" onclick="toggleSidebar()" title="Recolher menu">
+    <i class="ti ti-chevron-left" aria-hidden="true"></i>
+  </div>
+  <div class="slogo">
+    <div class="slogo-icon"><i class="ti ti-shield-half" aria-hidden="true"></i></div>
+    <div class="slogo-title">IASD Risk Intelligence</div>
+    <div class="slogo-sub">DIVISÃO SUL-AMERICANA · v3.3</div>
+  </div>
+  <nav class="snav">
+    <div class="snav-lbl">Análise</div>
+    <div class="sitem on" onclick="pg('db',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard</div>
+    <div class="sitem" onclick="pg('id',this)"><i class="ti ti-radar" aria-hidden="true"></i> Identificar risco</div>
+    <div class="sitem" onclick="pg('ca',this)"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular impacto</div>
+    <div class="snav-lbl">Monitoramento</div>
+    <div class="sitem" onclick="pg('mn',this)"><i class="ti ti-broadcast" aria-hidden="true"></i> Feed de monitoramento</div>
+    <div class="sitem" onclick="pg('hc',this)"><i class="ti ti-history" aria-hidden="true"></i> Banco de casos</div>
+    <div class="snav-lbl">Ação</div>
+    <div class="sitem" onclick="pg('pl',this)"><i class="ti ti-shield-check" aria-hidden="true"></i> Plano de resposta</div>
+    <div class="sitem" onclick="pg('rl',this)"><i class="ti ti-file-text" aria-hidden="true"></i> Gerar relatório</div>
+    <div class="sitem" onclick="pg('tr',this)"><i class="ti ti-school" aria-hidden="true"></i> Treinamento</div>
+  </nav>
+  <div class="sfoot"><span class="pulse"></span> Servidor interno · v3.3</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="page on" id="p-db">
+  <div class="topbar"><button class="btn btn-sm mobile-toggle" onclick="toggleSidebar()" style="display:none;padding:6px 9px;margin-right:4px" title="Menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button><div class="tbar-icon"><i class="ti ti-layout-dashboard" aria-hidden="true"></i></div><div><div class="tbar-title">Dashboard</div><div class="tbar-sub">Visão geral · Divisão Sul-Americana</div></div><div class="tbar-actions"><button class="btn btn-sm btn-gold" onclick="pg('id',null)"><i class="ti ti-plus" aria-hidden="true"></i> Novo risco</button></div></div>
+  <div class="content">
+    <div class="g4" style="margin-bottom:16px">
+      <div class="met"><div class="ml">Riscos</div><div class="mv" id="m0">0</div><div class="ms">nesta sessão</div></div>
+      <div class="met"><div class="ml">Críticos</div><div class="mv" id="m1" style="color:var(--red)">0</div><div class="ms">ação imediata</div></div>
+      <div class="met"><div class="ml">Impacto est.</div><div class="mv" id="m2" style="font-size:16px;padding-top:3px">R$ 0</div><div class="ms">acumulado</div></div>
+      <div class="met"><div class="ml">Links</div><div class="mv" id="m3">0</div><div class="ms">registrados</div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ct"><i class="ti ti-list" aria-hidden="true"></i> Últimos riscos</div><div id="dh"><p style="font-size:12px;color:var(--ink4);text-align:center;padding:20px 0">Nenhum risco analisado ainda.</p></div></div>
+      <div class="card"><div class="ct"><i class="ti ti-chart-bar" aria-hidden="true"></i> Frequência — DSA</div>
+        <div class="rr"><div class="rd" style="background:#E24B4A"></div><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>Conduta ética/moral</span><span style="font-family:var(--mono);color:var(--ink4)">72%</span></div><div class="pb"><div class="pf" style="width:72%;background:#E24B4A"></div></div></div></div>
+        <div class="rr"><div class="rd" style="background:#EF9F27"></div><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>Irregularidades financeiras</span><span style="font-family:var(--mono);color:var(--ink4)">58%</span></div><div class="pb"><div class="pf" style="width:58%;background:#EF9F27"></div></div></div></div>
+        <div class="rr"><div class="rd" style="background:#378ADD"></div><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>Controvérsias doutrinárias</span><span style="font-family:var(--mono);color:var(--ink4)">41%</span></div><div class="pb"><div class="pf" style="width:41%;background:#378ADD"></div></div></div></div>
+        <div class="rr"><div class="rd" style="background:#7F77DD"></div><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>Conflitos internos</span><span style="font-family:var(--mono);color:var(--ink4)">33%</span></div><div class="pb"><div class="pf" style="width:33%;background:#7F77DD"></div></div></div></div>
+        <div class="rr"><div class="rd" style="background:#639922"></div><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>Crises em instituições</span><span style="font-family:var(--mono);color:var(--ink4)">25%</span></div><div class="pb"><div class="pf" style="width:25%;background:#639922"></div></div></div></div>
+      </div>
+    </div>
+    <div class="card" id="dl-card" style="display:none"><div class="ct"><i class="ti ti-link" aria-hidden="true"></i> Links registrados</div><div id="dl-lista"></div></div>
+  </div>
+</div>
+
+<!-- IDENTIFICAR -->
+<div class="page" id="p-id">
+  <div class="topbar"><button class="btn btn-sm mobile-toggle" onclick="toggleSidebar()" style="display:none;padding:6px 9px;margin-right:4px" title="Menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button><div class="tbar-icon"><i class="ti ti-radar" aria-hidden="true"></i></div><div><div class="tbar-title">Identificar risco</div><div class="tbar-sub">Análise de evento por IA</div></div></div>
+  <div class="content">
+    <div class="card">
+      <div class="ct"><i class="ti ti-file-description" aria-hidden="true"></i> Descreva o evento</div>
+      <div class="fg">
+        <textarea id="ev-t" rows="4" placeholder="Ex: Pastor de associação foi filmado em situação comprometedora e o vídeo circula em grupos de WhatsApp..."></textarea>
+        <div style="margin-top:7px">
+          <span class="tag" onclick="ex('e')">Escândalo ético</span><span class="tag" onclick="ex('f')">Irregularidade financeira</span><span class="tag" onclick="ex('d')">Controvérsia doutrinária</span><span class="tag" onclick="ex('a')">Denúncia de abuso</span><span class="tag" onclick="ex('m')">Cobertura midiática</span>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="fg"><label>País / União</label>
+          <select id="ev-r">
+            <option>Brasil — União Central Brasileira</option><option>Brasil — União Centro-Oeste Brasileira</option><option>Brasil — União Leste Brasileira</option><option>Brasil — União Nordeste Brasileira</option><option>Brasil — União Noroeste Brasileira</option><option>Brasil — União Norte Brasileira</option><option>Brasil — União Sul Brasileira</option><option>Brasil — União Sudeste Brasileira</option><option>Argentina — União Argentina</option><option>Argentina/Chile/Uruguai/Paraguai — União Austral</option><option>Bolívia — União Boliviana</option><option>Chile — União Chilena</option><option>Equador — União Equatoriana</option><option>Peru — União Peruana</option><option>Paraguai — União Paraguaia</option><option>Uruguai — União Uruguaia</option>
+          </select>
+        </div>
+        <div class="fg"><label>Nível do envolvido</label>
+          <select id="ev-n"><option>Pastor local</option><option>Liderança distrital</option><option>Liderança de missão/associação</option><option>Liderança de união</option><option>Liderança de divisão</option><option>Instituição adventista</option><option>Líder educacional</option><option>Líder de saúde</option></select>
+        </div>
+      </div>
+      <div class="fg">
+        <label><i class="ti ti-link" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"></i> Links onde a crise repercutiu <span style="font-weight:400;color:var(--ink4)">(opcional)</span></label>
+        <div id="ll0" style="margin-bottom:5px"></div>
+        <div style="display:flex;gap:7px"><input type="url" id="lu0" placeholder="https://..." style="flex:1"><input type="text" id="lb0" placeholder="G1, YouTube..." style="width:140px"><button class="btn btn-sm" onclick="addL(0)"><i class="ti ti-plus" aria-hidden="true"></i></button></div>
+        <p style="font-size:11px;color:var(--ink4);margin-top:4px">A IA considera os links na avaliação do alcance midiático real.</p>
+      </div>
+      <button class="btn btn-gold" onclick="chamar('risco')"><i class="ti ti-search" aria-hidden="true"></i> Analisar risco ↗</button>
+    </div>
+    <div id="ld0" style="display:none"><div class="ld"><div class="sp"></div> Analisando com IA...</div></div>
+    <div id="rs0" style="display:none"></div>
+  </div>
+</div>
+
+<!-- CALCULAR -->
+<div class="page" id="p-ca">
+  <div class="topbar"><button class="btn btn-sm mobile-toggle" onclick="toggleSidebar()" style="display:none;padding:6px 9px;margin-right:4px" title="Menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button><div class="tbar-icon"><i class="ti ti-calculator" aria-hidden="true"></i></div><div><div class="tbar-title">Calcular impacto</div><div class="tbar-sub">Estimativa financeira e institucional</div></div></div>
+  <div class="content">
+    <div class="card">
+      <div class="ct"><i class="ti ti-calculator" aria-hidden="true"></i> Parâmetros da crise</div>
+
+      <!-- TIPO -->
+      <div class="fg">
+        <label>Tipo de crise</label>
+        <select id="cr-t" onchange="toggleEduPanel()">
+          <option>Escândalo ético/moral de liderança</option>
+          <option>Desvio ou fraude financeira</option>
+          <option>Denúncia de abuso (físico, sexual, emocional)</option>
+          <option>Controvérsia teológica/doutrinária pública</option>
+          <option>Cobertura de mídia negativa massiva</option>
+          <option>Conflito institucional interno vazado</option>
+          <option value="edu">Crise em instituição educacional adventista</option>
+          <option>Crise em hospital/clínica adventista</option>
+        </select>
+      </div>
+
+      <!-- LOCALIZAÇÃO -->
+      <div class="row" style="margin-bottom:12px">
+        <div class="fg">
+          <label><i class="ti ti-map-pin" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"></i> Município</label>
+          <input type="text" id="cr-mun" placeholder="Ex: São Paulo, Curitiba, Córdoba...">
+          <p style="font-size:11px;color:var(--ink4);margin-top:3px">Usado para contextualizar o impacto com base na população local.</p>
+        </div>
+        <div class="fg">
+          <label>Estado / Província</label>
+          <input type="text" id="cr-est" placeholder="Ex: SP, PR, Buenos Aires...">
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="fg">
+          <label>População do município (hab.)</label>
+          <input type="text" id="cr-pop-mun" placeholder="Ex: 1200000">
+          <p style="font-size:11px;color:var(--ink4);margin-top:3px">Consulte o IBGE (Brasil) ou censo local para outros países.</p>
+        </div>
+        <div class="fg">
+          <label>População do estado/província (hab.)</label>
+          <input type="text" id="cr-pop-est" placeholder="Ex: 11000000">
+        </div>
+      </div>
+
+      <!-- PAINEL EDUCACIONAL (condicional) -->
+      <div id="edu-panel" style="display:none;background:var(--gold-pale);border:.5px solid var(--gold-light);border-radius:var(--r);padding:13px 15px;margin-bottom:12px">
+        <div style="font-size:12px;font-weight:600;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:6px">
+          <i class="ti ti-school" aria-hidden="true"></i> Dados da instituição educacional
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <div class="fg">
+            <label>Nome da escola / colégio</label>
+            <input type="text" id="cr-escola" placeholder="Ex: Colégio Adventista de Curitiba">
+          </div>
+          <div class="fg">
+            <label>Total de alunos matriculados</label>
+            <input type="text" id="cr-alunos" placeholder="Ex: 850">
+            <p style="font-size:11px;color:var(--ink4);margin-top:3px">Impacta a estimativa de evasão escolar e queda de receita.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="fg">
+            <label>Mensalidade média (R$)</label>
+            <input type="text" id="cr-mensalidade" placeholder="Ex: 1200">
+          </div>
+          <div class="fg">
+            <label>Nível de ensino</label>
+            <select id="cr-nivel-ensino">
+              <option>Educação infantil</option>
+              <option>Ensino fundamental I (1º–5º)</option>
+              <option>Ensino fundamental II (6º–9º)</option>
+              <option>Ensino médio</option>
+              <option>Múltiplos níveis</option>
+              <option>Ensino superior adventista</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEMAIS PARÂMETROS -->
+      <div class="row" style="margin-bottom:12px">
+        <div class="fg"><label>Membros afetados (est.)</label><input type="text" id="cr-m" value="5000"></div>
+        <div class="fg"><label>Alcance midiático</label>
+          <select id="cr-a"><option>Local</option><option>Regional</option><option>Nacional</option><option>Internacional</option></select>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="fg">
+          <label>Orçamento anual da unidade (R$)</label>
+          <input type="text" id="cr-o" value="2000000">
+          <p style="font-size:11px;color:var(--ink4);margin-top:3px">Orçamento da unidade envolvida: igreja local, associação, escola ou hospital adventista.</p>
+        </div>
+        <div class="fg"><label>Duração estimada</label>
+          <select id="cr-d"><option>Dias (1–7)</option><option>Semanas (2–4)</option><option>Meses (1–6)</option><option>Longa (+6 meses)</option></select>
+        </div>
+      </div>
+
+      <!-- LINKS -->
+      <div class="fg">
+        <label><i class="ti ti-link" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"></i> Links de repercussão <span style="font-weight:400;color:var(--ink4)">(opcional)</span></label>
+        <div id="ll1" style="margin-bottom:5px"></div>
+        <div style="display:flex;gap:7px"><input type="url" id="lu1" placeholder="https://..." style="flex:1"><input type="text" id="lb1" placeholder="Veículo/fonte..." style="width:140px"><button class="btn btn-sm" onclick="addL(1)"><i class="ti ti-plus" aria-hidden="true"></i></button></div>
+      </div>
+      <button class="btn btn-gold" onclick="chamar('impacto')"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular impacto ↗</button>
+    </div>
+    <div id="ld1" style="display:none"><div class="ld"><div class="sp"></div> Calculando impactos...</div></div>
+    <div id="rs1" style="display:none"></div>
+  </div>
+</div>
+
+<!-- MONITORAMENTO -->
+<div class="page" id="p-mn">
+  <div class="topbar"><button class="btn btn-sm mobile-toggle" onclick="toggleSidebar()" style="display:none;padding:6px 9px;margin-right:4px" title="Menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button><div class="tbar-icon"><i class="ti ti-broadcast" aria-hidden="true"></i></div><div><div class="tbar-title">Feed de monitoramento</div><div class="tbar-sub">Análise de ameaças por palavra-chave</div></div><div class="tbar-actions"><button class="btn btn-sm btn-gold" onclick="chamar('monitor')"><i class="ti ti-refresh" aria-hidden="true"></i> Atualizar</button></div></div>
+  <div class="content">
+    <div class="card">
+      <div class="ct"><i class="ti ti-tags" aria-hidden="true"></i> Palavras-chave monitoradas</div>
+      <div class="kw-info" id="kw-info">Selecione os termos a incluir no monitoramento</div>
+      <div class="kw-grid" id="kw-grid"></div>
+      <div class="fg"><label>Foco geográfico</label>
+        <select id="mn-r"><option>América do Sul (geral)</option><option>Brasil</option><option>Argentina</option><option>Chile</option><option>Peru</option><option>Bolívia</option><option>Equador</option><option>Paraguai</option><option>Uruguai</option></select>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-gold" onclick="chamar('monitor')"><i class="ti ti-broadcast" aria-hidden="true"></i> Monitorar agora ↗</button>
+        <button class="btn btn-sm" id="btn-all" onclick="toggleAll()">Desmarcar todos</button>
+      </div>
+    </div>
+    <div id="ld2" style="display:none"><div class="ld"><div class="sp"></div> Analisando ameaças...</div></div>
+    <div id="rs2"><div class="al al-i"><i class="ti ti-info-circle" aria-hidden="true"></i> Selecione as palavras-chave e clique em "Monitorar agora" para gerar a análise de ameaças.</div></div>
+  </div>
+</div>
+
+<!-- BANCO DE CASOS -->
+<div class="page" id="p-hc">
+  <div class="topbar"><button class="btn btn-sm mobile-toggle" onclick="toggleSidebar()" style="display:none;padding:6px 9px;margin-right:4px" title="Menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button><div class="tbar-icon"><i class="ti ti-history" aria-hidden="true"></i></div><div><div class="tbar-title">Banco de casos históricos</div><div class="tbar-sub">Referências calibradas para a DSA</div></div></div>
+  <div class="content">
+    <div class="card">
+      <div class="ct"><i class="ti ti-database" aria-hidden="true"></i> Casos de referência — DSA</div>
+      <div class="tw"><table>
+        <thead><tr><th>Ano</th><th>Tipo</th><th>União</th><th>Nível</th><th>Impacto</th><th>Recuperação</th><th>Lição-chave</th></tr></thead>
+        <tbody>
+          <tr><td style="font-family:var(--mono);color:var(--gold)">2022</td><td>Escândalo ético</td><td>União Sul Brasileira</td><td><span class="badge b-c">Crítico</span></td><td style="font-family:var(--mono)">R$ 1,2M</td><td style="font-family:var(--mono)">18 meses</td><td>Resposta tardia amplificou a crise</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--gold)">2021</td><td>Fraude financeira</td><td>União Nordeste Brasileira</td><td><span class="badge b-c">Crítico</span></td><td style="font-family:var(--mono)">R$ 3,4M</td><td style="font-family:var(--mono)">24 meses</td><td>Transparência reduziu evasão</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--gold)">2023</td><td>Denúncia de abuso</td><td>União Argentina</td><td><span class="badge b-c">Crítico</span></td><td style="font-family:var(--mono)">USD 800K</td><td style="font-family:var(--mono)">30 meses</td><td>Suporte às vítimas foi determinante</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--gold)">2023</td><td>Controvérsia doutrinária</td><td>União Leste Brasileira</td><td><span class="badge b-a">Alto</span></td><td style="font-family:var(--mono)">R$ 450K</td><td style="font-family:var(--mono)">8 meses</td><td>Diálogo aberto mitigou impacto</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--gold)">2022</td><td>Conflito institucional</td><td>União Chilena</td><td><span class="badge b-m">Médio</span></td><td style="font-family:var(--mono)">USD 120K</td><td style="font-family:var(--mono)">5 meses</td><td>Mediação interna evitou imprensa</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--gold)">2024</td><td>Crise educacional</td><td>União Central Brasileira</td><td><span class="badge b-a">Alto</span></td><td style="font-family:var(--mono)">R$ 2,1M</td><td style="font-family:var(--mono)">14 meses</td><td>Governança deficiente foi a raiz</td></tr>
+          <tr><td style="font-family:var(--mono);color:var(--gold)">2020</td><td>Cobertura de mídia</td><td>Brasil (nacional)</td><td><span class="badge b-a">Alto</span></td><td style="font-family:var(--mono)">R$ 680K</td><td style="font-family:var(--mono)">6 meses</td><td>Porta-voz treinado reduziu danos 40%</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="ct"><i class="ti ti-sparkles" aria-hidden="true"></i> Analisar similaridade com IA</div>
+      <div class="fg"><label>Descreva o caso atual</label><textarea id="caso-t" rows="3" placeholder="Ex: Liderança de associação suspeita de desvio financeiro, R$ 200 mil, Brasil Sudeste..."></textarea></div>
+      <button class="btn btn-gold" onclick="chamar('caso')"><i class="ti ti-history" aria-hidden="true"></i> Buscar casos similares ↗</button>
+      <div id="ld-caso" style="display:none"><div class="ld" style="margin-top:10px"><div class="sp"></div> Consultando banco de casos...</div></div>
+      <div id="rs-caso" style="display:none;margin-top:12px"><div class="out" id="tx-caso"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PLANO -->
+<div class="page" id="p-pl">
+  <div class="topbar"><button class="btn btn-sm mobile-toggle" onclick="toggleSidebar()" style="display:none;padding:6px 9px;margin-right:4px" title="Menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button><div class="tbar-icon"><i class="ti ti-shield-check" aria-hidden="true"></i></div><div><div class="tbar-title">Plano de resposta</div><div class="tbar-sub">Gestão estruturada da crise</div></div></div>
+  <div class="content">
+    <div class="card">
+      <div class="ct"><i class="ti ti-shield-check" aria-hidden="true"></i> Configurar plano</div>
+      <div class="fg"><label>Descreva o cenário</label><textarea id="pl-c" rows="3" placeholder="Ex: Pastor regional acusado de assédio moral. Membros saindo. Imprensa local cobre o caso..."></textarea></div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="fg"><label>Fase atual</label><select id="pl-f"><option>Pré-crise (risco identificado)</option><option>Crise ativa (primeiras 24h)</option><option>Crise em desenvolvimento (1–7 dias)</option><option>Crise prolongada (+1 semana)</option><option>Pós-crise (contenção)</option></select></div>
+        <div class="fg"><label>Prioridade</label><select id="pl-p"><option>Proteger membros e vítimas</option><option>Preservar reputação institucional</option><option>Transparência e responsabilidade</option><option>Minimizar impacto financeiro</option></select></div>
+      </div>
+      <div class="fg">
+        <label><i class="ti ti-link" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"></i> Links de repercussão <span style="font-weight:400;color:var(--ink4)">(opcional)</span></label>
+        <div id="ll2" style="margin-bottom:5px"></div>
+        <div style="display:flex;gap:7px"><input type="url" id="lu2" placeholder="https://..." style="flex:1"><input type="text" id="lb2" placeholder="Veículo..." style="width:140px"><button class="btn btn-sm" onclick="addL(2)"><i class="ti ti-plus" aria-hidden="true"></i></button></div>
+      </div>
+      <button class="btn btn-gold" onclick="chamar('plano')"><i class="ti ti-shield" aria-hidden="true"></i> Gerar plano ↗</button>
+    </div>
+    <div id="ld3" style="display:none"><div class="ld"><div class="sp"></div> Elaborando plano...</div></div>
+    <div id="rs3" style="display:none"><div class="card"><div class="ct"><i class="ti ti-checklist" aria-hidden="true"></i> Plano gerado</div><div class="out" id="tx3"></div><p style="font-size:11px;color:var(--ink4);margin-top:8px">Adaptar com assessoria jurídica e comunicação antes de executar.</p></div></div>
+  </div>
+</div>
+
+<!-- RELATÓRIO -->
+<div class="page" id="p-rl">
+  <div class="topbar"><button class="btn btn-sm mobile-toggle" onclick="toggleSidebar()" style="display:none;padding:6px 9px;margin-right:4px" title="Menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button><div class="tbar-icon"><i class="ti ti-file-text" aria-hidden="true"></i></div><div><div class="tbar-title">Gerar relatório</div><div class="tbar-sub">Exportar análise em formato executivo</div></div></div>
+  <div class="content">
+    <div class="card">
+      <div class="ct"><i class="ti ti-file-export" aria-hidden="true"></i> Configurar relatório executivo</div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="fg"><label>Destinatário</label><select id="rl-d"><option>Liderança da Divisão Sul-Americana</option><option>Associação/Missão regional</option><option>Junta diretiva de instituição</option><option>Comitê Gestor de Crises</option><option>Comitê de comunicação</option><option>Conselho jurídico</option></select></div>
+        <div class="fg"><label>Nível de detalhe</label><select id="rl-n"><option>Executivo (sumário)</option><option>Completo (técnico)</option><option>Operacional (ações)</option></select></div>
+      </div>
+      <div class="fg"><label>Notas internas</label><textarea id="rl-t" rows="2" placeholder="Ex: Reunião de diretoria na quinta-feira..."></textarea></div>
+      <div class="al al-w"><i class="ti ti-info-circle" aria-hidden="true"></i> O relatório consolida todas as análises desta sessão. Realize as análises antes de gerar.</div>
+      <button class="btn btn-gold" onclick="chamar('relatorio')"><i class="ti ti-file-export" aria-hidden="true"></i> Gerar relatório ↗</button>
+    </div>
+    <div id="ld4" style="display:none"><div class="ld"><div class="sp"></div> Gerando relatório...</div></div>
+    <div id="rs4" style="display:none"><div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div class="ct" style="margin:0"><i class="ti ti-file-check" aria-hidden="true"></i> Relatório gerado</div><button class="btn btn-sm" onclick="cpRel()"><i class="ti ti-copy" aria-hidden="true"></i> Copiar</button></div><div class="out" id="tx4" style="max-height:480px;overflow-y:auto"></div><p style="font-size:11px;color:var(--ink4);margin-top:8px">Revisar com assessoria antes de distribuir.</p></div></div>
+  </div>
+</div>
+
+<!-- TREINAMENTO -->
+<div class="page" id="p-tr">
+  <div class="topbar"><button class="btn btn-sm mobile-toggle" onclick="toggleSidebar()" style="display:none;padding:6px 9px;margin-right:4px" title="Menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button><div class="tbar-icon"><i class="ti ti-school" aria-hidden="true"></i></div><div><div class="tbar-title">Treinamento preventivo</div><div class="tbar-sub">Capacitação de lideranças</div></div></div>
+  <div class="content">
+    <div id="tr-m">
+      <div class="g3" style="margin-bottom:14px">
+        <div class="csm" style="cursor:pointer" onclick="startQ('id')" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'"><i class="ti ti-radar" aria-hidden="true" style="font-size:22px;color:var(--gold);display:block;margin-bottom:9px"></i><div style="font-family:var(--serif);font-size:14px;margin-bottom:5px">Identificação de riscos</div><div style="font-size:12px;color:var(--ink4)">Reconhecer sinais de alerta</div><div style="font-size:11px;color:var(--ink4);margin-top:9px;font-family:var(--mono)">5 questões · ~10 min</div></div>
+        <div class="csm" style="cursor:pointer" onclick="startQ('cm')" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'"><i class="ti ti-message-circle" aria-hidden="true" style="font-size:22px;color:var(--gold);display:block;margin-bottom:9px"></i><div style="font-family:var(--serif);font-size:14px;margin-bottom:5px">Comunicação em crise</div><div style="font-size:12px;color:var(--ink4)">Porta-voz e declarações</div><div style="font-size:11px;color:var(--ink4);margin-top:9px;font-family:var(--mono)">5 questões · ~10 min</div></div>
+        <div class="csm" style="cursor:pointer" onclick="startQ('et')" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'"><i class="ti ti-scale" aria-hidden="true" style="font-size:22px;color:var(--gold);display:block;margin-bottom:9px"></i><div style="font-family:var(--serif);font-size:14px;margin-bottom:5px">Ética e governança</div><div style="font-size:12px;color:var(--ink4)">Prevenção e boas práticas</div><div style="font-size:11px;color:var(--ink4);margin-top:9px;font-family:var(--mono)">5 questões · ~10 min</div></div>
+      </div>
+      <div class="card">
+        <div class="ct"><i class="ti ti-player-play" aria-hidden="true"></i> Simulação de crise com IA</div>
+        <div class="fg"><label>Descreva o cenário</label><textarea id="sm-c" rows="2" placeholder="Ex: Um jornalista liga pedindo comentário sobre um vídeo viral de um pastor em situação comprometedora..."></textarea></div>
+        <button class="btn btn-gold" onclick="chamar('sim')"><i class="ti ti-player-play" aria-hidden="true"></i> Iniciar ↗</button>
+        <div id="ld5" style="display:none"><div class="ld" style="margin-top:10px"><div class="sp"></div> Preparando simulação...</div></div>
+        <div id="rs5" style="display:none;margin-top:12px"><div class="out" id="tx5"></div></div>
+      </div>
+    </div>
+    <div id="tr-q" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><div><div style="font-family:var(--serif);font-size:17px" id="qt"></div><div style="font-size:11px;color:var(--ink4);margin-top:2px" id="qp"></div></div><button class="btn btn-sm" onclick="voltarTr()"><i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar</button></div>
+      <div class="pb" style="margin-bottom:18px;height:4px"><div class="pf" id="qb" style="width:0%;background:var(--gold)"></div></div>
+      <div class="card">
+        <div id="qq" style="font-family:var(--serif);font-size:16px;margin-bottom:14px;line-height:1.6;color:var(--ink)"></div>
+        <div id="qo"></div>
+        <div id="qf" style="display:none;margin-top:12px;padding:12px;border-radius:var(--r);font-size:13px;line-height:1.7;border:.5px solid"></div>
+        <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:13px">
+          <button class="btn btn-gold" id="qn" style="display:none" onclick="nextQ()">Próxima <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+          <button class="btn btn-gold" id="qe" style="display:none" onclick="voltarTr()"><i class="ti ti-check" aria-hidden="true"></i> Concluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+const S={h:[],imp:0,L:[[],[],[]],lA:'',lI:'',lP:''};
+
+// ── KEYWORDS FIXAS ────────────────────────────────────────────────────────
+const KW=[
+  {id:'k0',label:'adventista',          icon:'ti-user'},
+  {id:'k1',label:'igreja adventista',   icon:'ti-building-church'},
+  {id:'k2',label:'adventistas',         icon:'ti-users'},
+  {id:'k3',label:'escola adventista',   icon:'ti-school'},
+  {id:'k4',label:'colégio adventista',  icon:'ti-book'},
+  {id:'k5',label:'hospital adventista', icon:'ti-building-hospital'},
+];
+const kwOn=new Set(KW.map(k=>k.id));
+
+function initKW(){
+  document.getElementById('kw-grid').innerHTML=KW.map(k=>`
+    <div class="kw-chip on" id="${k.id}" onclick="togKW('${k.id}')">
+      <i class="ti ${k.icon}" aria-hidden="true"></i><span>${k.label}</span>
+    </div>`).join('');
+  updKWinfo();
+}
+function togKW(id){
+  kwOn.has(id)?kwOn.delete(id):kwOn.add(id);
+  document.getElementById(id).classList.toggle('on',kwOn.has(id));
+  updKWinfo();
+}
+let allOn=true;
+function toggleAll(){
+  allOn=!allOn;
+  KW.forEach(k=>{allOn?kwOn.add(k.id):kwOn.delete(k.id);document.getElementById(k.id).classList.toggle('on',allOn);});
+  document.getElementById('btn-all').textContent=allOn?'Desmarcar todos':'Selecionar todos';
+  updKWinfo();
+}
+function updKWinfo(){
+  const n=kwOn.size,t=KW.length;
+  document.getElementById('kw-info').textContent=n===0?'Nenhum termo selecionado':n===t?`${n} termos selecionados (todos)`:`${n} de ${t} termos selecionados`;
+}
+function getKW(){return KW.filter(k=>kwOn.has(k.id)).map(k=>k.label);}
+
+// ── UTILS ────────────────────────────────────────────────────────────────
+function pg(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sitem').forEach(s=>s.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  if(el)el.classList.add('on');
+  else document.querySelectorAll('.sitem').forEach(s=>{if(s.getAttribute('onclick')?.includes("'"+id+"'"))s.classList.add('on');});
+  if(id==='db')updDb();
+}
+function sh(id){const e=document.getElementById(id);if(e)e.style.display='block';}
+function hd(id){const e=document.getElementById(id);if(e)e.style.display='none';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function addL(slot){
+  const u=document.getElementById('lu'+slot).value.trim(),l=document.getElementById('lb'+slot).value.trim();
+  if(!u)return;try{new URL(u);}catch(e){alert('URL inválida.');return;}
+  S.L[slot].push({u,l:l||u});document.getElementById('lu'+slot).value='';document.getElementById('lb'+slot).value='';
+  renderL(slot);updM3();
+}
+function rmL(s,i){S.L[s].splice(i,1);renderL(s);updM3();}
+function renderL(s){
+  const el=document.getElementById('ll'+s),arr=S.L[s];
+  if(!arr.length){el.innerHTML='';return;}
+  el.innerHTML=arr.map((x,i)=>{let h='';try{h=new URL(x.u).hostname;}catch(e){}
+    return `<div class="lc"><i class="ti ti-link" aria-hidden="true" style="color:var(--gold);flex-shrink:0;font-size:14px"></i><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.l||x.u)}</a><span style="font-size:10px;color:var(--ink4);font-family:var(--mono);flex-shrink:0">${esc(h)}</span><span class="lrm" onclick="rmL(${s},${i})"><i class="ti ti-x" aria-hidden="true"></i></span></div>`;
+  }).join('');
+}
+function updM3(){const t=S.L[0].length+S.L[1].length+S.L[2].length;document.getElementById('m3').textContent=t;}
+function l2t(arr){return arr.length?'\n\nLinks de repercussão:\n'+arr.map((x,i)=>`${i+1}. ${x.l||x.u} — ${x.u}`).join('\n'):'';}
+function ex(t){
+  const m={e:'Pastor de associação regional foi filmado em situação comprometedora e o vídeo circula em grupos de WhatsApp entre membros.',f:'Auditoria interna detectou possível desvio de dízimos na associação estadual. Valor estimado de R$ 400 mil em 2 anos.',d:'Líder regional publicou declarações em rede social questionando doutrina adventista central, gerando debate acalorado online.',a:'Ex-membro denunciou publicamente em vídeo no YouTube abuso emocional de pastor — mais de 30 mil visualizações.',m:'Programa investigativo de TV aberta fará reportagem especial sobre a IASD com ex-membros.'};
+  document.getElementById('ev-t').value=m[t]||'';
+}
+
+// ── API PROXY ────────────────────────────────────────────────────────────
+async function ai(prompt,sys){
+  const r=await fetch('/api/messages',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1500,system:sys,messages:[{role:'user',content:prompt}]})
+  });
+  if(!r.ok){const d=await r.json();throw new Error(d.error?.message||'Erro no servidor');}
+  const d=await r.json();return d.content?.[0]?.text||'';
+}
+
+// ── CHAMAR ────────────────────────────────────────────────────────────────
+async function chamar(tipo){
+  const ldMap={risco:'ld0',impacto:'ld1',monitor:'ld2',caso:'ld-caso',plano:'ld3',relatorio:'ld4',sim:'ld5'};
+  const rsMap={risco:'rs0',impacto:'rs1',monitor:'rs2',caso:'rs-caso',plano:'rs3',relatorio:'rs4',sim:'rs5'};
+  hd(rsMap[tipo]);sh(ldMap[tipo]);
+  try{
+    const resp=await buildAndCall(tipo);
+    render(tipo,resp);
+  }catch(e){alert('Erro: '+e.message);}
+  hd(ldMap[tipo]);
+}
+
+async function buildAndCall(tipo){
+  switch(tipo){
+    case 'risco':{
+      const txt=document.getElementById('ev-t').value.trim();if(!txt){throw new Error('Descreva o evento.');}
+      const reg=document.getElementById('ev-r').value,niv=document.getElementById('ev-n').value,ls=l2t(S.L[0]);
+      return await ai(`Evento: ${txt}\nUnião: ${reg}\nNível: ${niv}${ls}`,
+        `Especialista em riscos reputacionais para a IASD na América do Sul (DSA: 8 países, 16 Uniões). Se houver links de repercussão, considere-os no alcance midiático. Responda em português. Formato EXATO:
+NÍVEL: [CRÍTICO/ALTO/MÉDIO/BAIXO]
+PROBABILIDADE: [0-100]
+VELOCIDADE: [HORAS/DIAS/SEMANAS]
+AUDIÊNCIAS: [lista]
+ANÁLISE:
+[3–4 parágrafos]
+AÇÕES_IMEDIATAS:
+- [ação]
+- [ação]
+- [ação]`);
+    }
+    case 'impacto':{
+      const tp=document.getElementById('cr-t').value,mb=document.getElementById('cr-m').value||'5000';
+      const al=document.getElementById('cr-a').value,orc=parseInt(document.getElementById('cr-o').value)||2000000;
+      const du=document.getElementById('cr-d').value,ls=l2t(S.L[1]);
+      const mun=document.getElementById('cr-mun').value.trim();
+      const est=document.getElementById('cr-est').value.trim();
+      const popMun=document.getElementById('cr-pop-mun').value.trim();
+      const popEst=document.getElementById('cr-pop-est').value.trim();
+      const isEdu=tp.includes('educacional');
+      const escola=isEdu?document.getElementById('cr-escola').value.trim():'';
+      const alunos=isEdu?document.getElementById('cr-alunos').value.trim():'';
+      const mensalidade=isEdu?document.getElementById('cr-mensalidade').value.trim():'';
+      const nivelEnsino=isEdu?document.getElementById('cr-nivel-ensino').value:'';
+      const locCtx=[
+        mun?`Município: ${mun}`:'',
+        est?`Estado/Província: ${est}`:'',
+        popMun?`População do município: ${parseInt(popMun).toLocaleString('pt-BR')} hab.`:'',
+        popEst?`População do estado/província: ${parseInt(popEst).toLocaleString('pt-BR')} hab.`:'',
+      ].filter(Boolean).join('\n');
+      const eduCtx=isEdu?[
+        escola?`Nome da escola: ${escola}`:'',
+        alunos?`Total de alunos matriculados: ${alunos}`:'',
+        mensalidade?`Mensalidade média: R$ ${mensalidade}`:'',
+        nivelEnsino?`Nível de ensino: ${nivelEnsino}`:'',
+        alunos&&mensalidade?`Receita mensal estimada de mensalidades: R$ ${(parseInt(alunos)*parseInt(mensalidade)).toLocaleString('pt-BR')}`:'',
+      ].filter(Boolean).join('\n'):'';
+      const extraCtx=[locCtx,eduCtx].filter(Boolean).join('\n');
+      const sysEdu=isEdu?`\n\nPara crises educacionais, inclua no cálculo:\n- EVASAO_ALUNOS_PCT: [percentual estimado de evasão escolar]\n- PERDA_MENSALIDADES: [valor total estimado em R$]\nConsidere o impacto na reputação da rede de colégios adventistas na região.`:'';
+      const fmtEdu=isEdu?`\nEVASAO_ALUNOS_PCT: [número]\nPERDA_MENSALIDADES: [número]`:'';
+      return await ai(`Tipo: ${tp}\nMembros: ${mb}\nAlcance: ${al}\nOrçamento: R$ ${orc.toLocaleString('pt-BR')}\nDuração: ${du}\n${extraCtx}${ls}`,
+        `Especialista em análise financeira de crises reputacionais para a IASD na América do Sul. Estimativas baseadas em benchmarks reais. Use dados de localização e população fornecidos para contextualizar o impacto na comunidade local. Responda em português. Formato EXATO (apenas números nos valores):
+PERDA_DIZIMOS: [número]
+PERDA_MEMBROS_PCT: [número]
+CUSTO_CRISE: [número]
+PERDA_CONFIANCA: [0-100]
+TEMPO_RECUPERACAO: [meses]${fmtEdu}
+ANALISE:
+[4 parágrafos — considere o contexto geográfico e populacional fornecido na análise]${sysEdu}`);
+    }
+    case 'monitor':{
+      const kws=getKW();if(!kws.length)throw new Error('Selecione ao menos uma palavra-chave.');
+      const rg=document.getElementById('mn-r').value;
+      return await ai(`Termos: "${kws.join(', ')}"\nFoco: ${rg}`,
+        `Analista de riscos reputacionais da IASD — América do Sul. Para os termos fornecidos, gere uma ameaça potencial por palavra-chave. Responda SOMENTE com JSON válido sem markdown:
+{"ameacas":[{"titulo":"string","risco":"CRÍTICO|ALTO|MÉDIO|BAIXO","categoria":"string","resumo":"string 2-3 linhas","query":"string para google","keyword":"palavra-chave relacionada"}],"orientacao":"string 2-3 linhas"}`);
+    }
+    case 'caso':{
+      const txt=document.getElementById('caso-t').value.trim();if(!txt)throw new Error('Descreva o caso.');
+      return await ai(`Caso: ${txt}`,
+        `Especialista em gestão de crises adventistas na DSA. Banco de referência: escândalos éticos (União Sul Brasileira 2022 — R$1,2M, 18 meses), fraudes financeiras (União Nordeste Brasileira 2021 — R$3,4M, 24 meses), denúncias de abuso (União Argentina 2023 — USD 800K, 30 meses), controvérsias doutrinárias (União Leste Brasileira 2023 — R$450K, 8 meses), conflitos institucionais (União Chilena 2022 — USD 120K, 5 meses), crises educacionais (União Central Brasileira 2024 — R$2,1M, 14 meses). Analise o caso, identifique similares e extraia lições. Responda em português.`);
+    }
+    case 'plano':{
+      const cn=document.getElementById('pl-c').value.trim();if(!cn)throw new Error('Descreva o cenário.');
+      const fs=document.getElementById('pl-f').value,pr=document.getElementById('pl-p').value,ls=l2t(S.L[2]);
+      return await ai(`Cenário: ${cn}\nFase: ${fs}\nPrioridade: ${pr}${ls}`,
+        `Especialista em gestão de crises para a IASD na América do Sul. Plano prático e acionável em português. Estruture: 1) Avaliação rápida 2) Primeiras 24h com responsáveis 3) Comunicação interna 4) Comunicação externa e declaração sugerida 5) Suporte pastoral/vítimas 6) Monitoramento semanal 7) Indicadores de recuperação.`);
+    }
+    case 'relatorio':{
+      const dt=document.getElementById('rl-d').value,nv=document.getElementById('rl-n').value,nt=document.getElementById('rl-t').value;
+      const todos=[...S.L[0],...S.L[1],...S.L[2]];
+      const ls=todos.length?'\n\nFONTES:\n'+todos.map((x,i)=>`${i+1}. ${x.l||x.u} — ${x.u}`).join('\n'):'';
+      const ctx=[S.lA?'ANÁLISE DE RISCO:\n'+S.lA:'',S.lI?'CÁLCULO DE IMPACTO:\n'+S.lI:'',S.lP?'PLANO:\n'+S.lP:'',nt?'NOTAS:\n'+nt:'',ls].filter(Boolean).join('\n\n---\n\n')||'Nenhuma análise realizada.';
+      return await ai(`Destinatário: ${dt}\n\n${ctx}`,
+        `Redator executivo especializado em relatórios de gestão de crises para a IASD na América do Sul. Relatório profissional em português formal. Inclua: cabeçalho com data, destinatário, sumário executivo, análise, fontes (se houver), recomendações e próximos passos. Nível: ${nv}.`);
+    }
+    case 'sim':{
+      const cn=document.getElementById('sm-c').value.trim();if(!cn)throw new Error('Descreva o cenário.');
+      return await ai(cn,`Facilitador de treinamento em gestão de crises adventistas. Simulações realistas em português. Para o cenário: 1) Contexto detalhado 2) 3 decisões imediatas com consequências 3) Resposta ideal justificada 4) Lições-chave.`);
+    }
+  }
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function render(tipo,resp){
+  const bc={CRÍTICO:'b-c',ALTO:'b-a',MÉDIO:'b-m',BAIXO:'b-b'};
+  const cc={CRÍTICO:'var(--red)',ALTO:'var(--orange)',MÉDIO:'var(--blue)',BAIXO:'var(--green)'};
+  switch(tipo){
+    case 'risco':{
+      const nv=resp.match(/NÍVEL:\s*(\w+)/)?.[1]||'MÉDIO';
+      const prob=parseInt(resp.match(/PROBABILIDADE:\s*(\d+)/)?.[1]||'50');
+      const vel=resp.match(/VELOCIDADE:\s*([^\n]+)/)?.[1]?.trim()||'DIAS';
+      const aud=resp.match(/AUDIÊNCIAS:\s*([^\n]+)/)?.[1]?.trim()||'Membros locais';
+      const analise=resp.split('ANÁLISE:')[1]?.split('AÇÕES_IMEDIATAS:')[0]?.trim()||'';
+      const acoes=resp.split('AÇÕES_IMEDIATAS:')[1]?.trim()||'';
+      const lh=S.L[0].length?`<div class="dv"></div><div style="font-size:11px;font-weight:600;color:var(--ink4);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Links de repercussão</div>${S.L[0].map(x=>{let h='';try{h=new URL(x.u).hostname;}catch(e){}return `<div class="lc"><i class="ti ti-link" aria-hidden="true" style="color:var(--gold);flex-shrink:0;font-size:14px"></i><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.l||x.u)}</a><span style="font-size:10px;color:var(--ink4);font-family:var(--mono);flex-shrink:0">${esc(h)}</span></div>`}).join('')}`:'';
+      document.getElementById('rs0').innerHTML=`<div class="card"><div style="display:flex;align-items:center;gap:9px;margin-bottom:14px"><div class="ct" style="margin:0;font-size:14px">Resultado da análise</div><span class="badge ${bc[nv]||'b-m'}">${nv}</span></div><div class="g3" style="margin-bottom:14px"><div class="met"><div class="ml">Probabilidade</div><div class="mv" style="color:${cc[nv]||'var(--blue)'}">${prob}%</div></div><div class="met"><div class="ml">Velocidade</div><div class="mv" style="font-size:16px;padding-top:2px">${esc(vel)}</div></div><div class="met"><div class="ml">Audiência principal</div><div class="mv" style="font-size:12px;line-height:1.4;padding-top:2px">${esc(aud.split(',')[0])}</div></div></div><div class="dv"></div><div class="out">${esc(analise+(acoes?'\n\nAções imediatas:\n'+acoes:''))}</div>${lh}<div style="display:flex;gap:7px;margin-top:12px;flex-wrap:wrap"><button class="btn btn-sm btn-gold" onclick="pg('pl',null);document.getElementById('pl-c').value='${(document.getElementById('ev-t').value||'').substring(0,100).replace(/['"]/g,'').replace(/\n/g,' ')}...'"><i class="ti ti-shield-check" aria-hidden="true"></i> Criar plano</button><button class="btn btn-sm" onclick="pg('ca',null)"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular impacto</button></div></div>`;
+      sh('rs0');
+      S.h.push({nv,ev:(document.getElementById('ev-t').value||'').substring(0,55)+'...',reg:document.getElementById('ev-r').value,prob,dt:new Date().toLocaleDateString('pt-BR')});
+      S.lA=resp;break;
+    }
+    case 'impacto':{
+      const orc=parseInt(document.getElementById('cr-o').value)||2000000;
+      const pd=parseInt(resp.match(/PERDA_DIZIMOS:\s*([\d]+)/)?.[1]||'0');
+      const pm=parseFloat(resp.match(/PERDA_MEMBROS_PCT:\s*([\d.]+)/)?.[1]||'0');
+      const cu=parseInt(resp.match(/CUSTO_CRISE:\s*([\d]+)/)?.[1]||'0');
+      const pc=parseInt(resp.match(/PERDA_CONFIANCA:\s*([\d]+)/)?.[1]||'0');
+      const tr=parseInt(resp.match(/TEMPO_RECUPERACAO:\s*([\d]+)/)?.[1]||'12');
+      const evaAlunos=parseFloat(resp.match(/EVASAO_ALUNOS_PCT:\s*([\d.]+)/)?.[1]||'0');
+      const perdaMens=parseInt(resp.match(/PERDA_MENSALIDADES:\s*([\d]+)/)?.[1]||'0');
+      const analise=resp.split('ANALISE:')[1]?.trim()||resp;
+      const isEdu=document.getElementById('cr-t').value.includes('educacional');
+      const totalEdu=isEdu?pd+cu+perdaMens:pd+cu;
+      const total=totalEdu;S.imp+=total;S.lI=resp;
+      const mun=document.getElementById('cr-mun').value.trim();
+      const est=document.getElementById('cr-est').value.trim();
+      const popMun=document.getElementById('cr-pop-mun').value.trim();
+      const locTag=mun?`<span style="font-size:11px;color:var(--ink4);font-family:var(--mono)">${esc(mun)}${est?' · '+esc(est):''}${popMun?' · '+parseInt(popMun).toLocaleString('pt-BR')+' hab.':''}</span>`:'';
+      const lh=S.L[1].length?`<div class="dv"></div><div style="font-size:11px;font-weight:600;color:var(--ink4);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Fontes consideradas</div>${S.L[1].map(x=>`<div class="lc"><i class="ti ti-link" aria-hidden="true" style="color:var(--gold);flex-shrink:0;font-size:14px"></i><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.l||x.u)}</a></div>`).join('')}`:'';
+      const eduBarras=isEdu&&evaAlunos>0?`<div class="rr"><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>Perda de mensalidades (evasão escolar)</span><span style="font-family:var(--mono)">R$ ${perdaMens.toLocaleString('pt-BR')}</span></div><div class="pb"><div class="pf" style="width:${Math.min(100,Math.round(perdaMens/orc*100))}%;background:#7F77DD"></div></div></div></div>`:'';
+      const eduMetric=isEdu&&evaAlunos>0?`<div class="met"><div class="ml">Evasão de alunos</div><div class="mv" style="color:#7b4ea6">${evaAlunos.toFixed(1)}%</div><div class="ms">est. escolar</div></div>`:'';
+      document.getElementById('rs1').innerHTML=`<div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div style="font-family:var(--serif);font-size:15px">Impacto estimado</div>
+          ${locTag}
+        </div>
+        <div class="${isEdu&&evaAlunos>0?'g4':'g4'}" style="margin-bottom:14px">
+          <div class="met"><div class="ml">Perda financeira total</div><div class="mv" style="color:var(--red);font-size:17px">R$ ${total.toLocaleString('pt-BR')}</div><div class="ms">est. conservadora</div></div>
+          <div class="met"><div class="ml">Evasão de membros</div><div class="mv" style="color:var(--orange)">${pm.toFixed(1)}%</div></div>
+          <div class="met"><div class="ml">Queda de confiança</div><div class="mv">-${pc}%</div></div>
+          <div class="met"><div class="ml">Recuperação</div><div class="mv">${tr} m.</div></div>
+          ${eduMetric}
+        </div>
+        <div style="margin-bottom:12px">
+          ${[['Dízimos e ofertas','R$ '+pd.toLocaleString('pt-BR'),Math.min(100,Math.round(pd/orc*100)),'#E24B4A'],['Custo de gestão da crise','R$ '+cu.toLocaleString('pt-BR'),Math.min(100,Math.round(cu/orc*100)),'#EF9F27']].map(([l,v,p,c])=>`<div class="rr"><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${l}</span><span style="font-family:var(--mono)">${v}</span></div><div class="pb"><div class="pf" style="width:${p}%;background:${c}"></div></div></div></div>`).join('')}
+          ${eduBarras}
+        </div>
+        <div class="dv"></div>
+        <div class="out">${esc(analise)}</div>
+        ${lh}
+      </div>`;
+      sh('rs1');break;
+    }
+    case 'monitor':{
+      let data;
+      try{data=JSON.parse(resp.replace(/```json|```/g,'').trim());}
+      catch(e){document.getElementById('rs2').innerHTML=`<div class="al al-w"><i class="ti ti-alert-circle" aria-hidden="true"></i> JSON inválido.</div><div class="out" style="margin-top:8px">${esc(resp)}</div>`;sh('rs2');return;}
+      const bc2={CRÍTICO:'b-c',ALTO:'b-a',MÉDIO:'b-m',BAIXO:'b-b'};
+      const ic={CRÍTICO:'ti-alert-triangle',ALTO:'ti-alert-circle',MÉDIO:'ti-info-circle',BAIXO:'ti-circle-check'};
+      const kws=getKW();
+      let html=`<div class="al al-s" style="margin-bottom:12px"><i class="ti ti-check" aria-hidden="true"></i> <strong>${(data.ameacas||[]).length}</strong> ameaças identificadas para <strong>${kws.length}</strong> palavras-chave.</div>`;
+      (data.ameacas||[]).forEach(a=>{
+        const r=a.risco||'MÉDIO',q=encodeURIComponent(a.query||a.titulo||'');
+        const kwTag=a.keyword?`<span style="font-size:10px;padding:1px 7px;border:.5px solid var(--border2);border-radius:99px;color:var(--ink4);margin-right:4px">${esc(a.keyword)}</span>`:'';
+        html+=`<div class="csm"><div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">${kwTag}<i class="ti ${ic[r]||ic.MÉDIO}" aria-hidden="true" style="font-size:15px;color:var(--ink3)"></i><span style="font-size:13px;font-weight:500">${esc(a.titulo||'')}</span><span class="badge ${bc2[r]||'b-m'}">${r}</span></div><div style="font-size:11px;color:var(--ink4);margin-bottom:4px">${esc(a.categoria||'')}</div><div style="font-size:12px;color:var(--ink3);line-height:1.6;margin-bottom:8px">${esc(a.resumo||'')}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="https://www.google.com/search?q=${q}&tbs=qdr:w" target="_blank" rel="noopener noreferrer" style="font-size:11px;padding:3px 9px;border:.5px solid var(--blue-light);border-radius:99px;background:var(--blue-light);color:var(--blue);text-decoration:none;display:inline-flex;align-items:center;gap:3px"><i class="ti ti-search" aria-hidden="true"></i> Buscar</a><a href="https://news.google.com/search?q=${q}&hl=pt-BR" target="_blank" rel="noopener noreferrer" style="font-size:11px;padding:3px 9px;border:.5px solid var(--border2);border-radius:99px;background:var(--cream);color:var(--ink3);text-decoration:none;display:inline-flex;align-items:center;gap:3px"><i class="ti ti-newspaper" aria-hidden="true"></i> Notícias</a></div></div>`;
+      });
+      if(data.orientacao){html+=`<div class="card" style="margin-top:6px"><div class="ct"><i class="ti ti-compass" aria-hidden="true"></i> Orientação de monitoramento</div><p style="font-size:13px;color:var(--ink3);line-height:1.7">${esc(data.orientacao)}</p><div style="display:flex;gap:7px;margin-top:12px;flex-wrap:wrap"><a href="https://alerts.google.com" target="_blank" rel="noopener noreferrer" class="btn btn-sm"><i class="ti ti-bell" aria-hidden="true"></i> Google Alerts</a><a href="https://news.google.com/search?q=${encodeURIComponent(kws.join(' OR '))}&hl=pt-BR" target="_blank" rel="noopener noreferrer" class="btn btn-sm"><i class="ti ti-rss" aria-hidden="true"></i> Google Notícias</a></div></div>`;}
+      document.getElementById('rs2').innerHTML=html;sh('rs2');break;
+    }
+    case 'caso':document.getElementById('tx-caso').textContent=resp;sh('rs-caso');break;
+    case 'plano':document.getElementById('tx3').textContent=resp;sh('rs3');S.lP=resp;break;
+    case 'relatorio':document.getElementById('tx4').textContent=resp;sh('rs4');break;
+    case 'sim':document.getElementById('tx5').textContent=resp;sh('rs5');break;
+  }
+}
+
+function cpRel(){navigator.clipboard.writeText(document.getElementById('tx4').textContent).then(()=>alert('Relatório copiado!'));}
+
+// ── QUIZ ──────────────────────────────────────────────────────────────────
+const QZ={
+  id:{t:'Identificação de riscos',q:[
+    {p:'Um membro te mostra mensagem acusando o pastor de conduta imprópria, mas pede sigilo. Primeiro passo correto?',o:['Ignorar, é apenas um boato','Reportar ao supervisor distrital de forma confidencial','Confrontar o pastor publicamente','Compartilhar com outros líderes'],r:1,e:'Acusações devem ir a canal formal e confidencial. O supervisor tem protocolo de investigação adequado.'},
+    {p:'Qual sinal é mais preocupante em termos de risco reputacional iminente?',o:['Queda de 5% no dízimo por 2 meses','Pastor que evita accountability e restringe acesso a registros financeiros','Conflito teológico leve entre líderes','Membro novo com perguntas difíceis sobre doutrina'],r:1,e:'Falta de transparência financeira com restrição de acesso é sinal clássico de irregularidade em andamento.'},
+    {p:'Vídeo comprometedor começa a circular no WhatsApp. Prazo para resposta inicial?',o:['72 horas','48 horas','Até 4 horas','Somente após investigação completa'],r:2,e:'A regra em crises digitais é responder em até 4 horas. A resposta pode ser simples: "Tomamos conhecimento e estamos apurando."'},
+    {p:'O que diferencia risco CRÍTICO de risco ALTO?',o:['Número de membros envolvidos','Dano a terceiros, cobertura nacional e risco jurídico combinados','Valor financeiro envolvido','Duração do problema'],r:1,e:'Risco crítico combina: dano real a pessoas, cobertura midiática ampla e exposição jurídica institucional.'},
+    {p:'Quando o silêncio institucional é a pior estratégia possível?',o:['Crise local sem cobertura midiática','Investigação interna ainda em andamento','Vítimas identificadas e imprensa já cobre o caso','Envolvido é voluntário sem cargo formal'],r:2,e:'Com vítimas e cobertura midiática ativa, silêncio é interpretado como conivência, amplificando o dano.'}
+  ]},
+  cm:{t:'Comunicação em crise',q:[
+    {p:'Estrutura ideal de declaração pública inicial da IASD?',o:['Negar completamente até ter certeza','Reconhecer, expressar preocupação e informar a ação tomada','Atacar a credibilidade da fonte','Desviar o foco para obras sociais'],r:1,e:'Estrutura AAA: Acknowledge, Act, Assure. Negação prematura e ataques destroem credibilidade.'},
+    {p:'Quem deve ser o porta-voz principal durante uma crise grave?',o:['O pastor local envolvido','Qualquer líder disponível','Porta-voz designado, treinado e autorizado','O membro mais eloquente'],r:2,e:'Porta-vozes precisam de treinamento em media training, autorização formal e alinhamento jurídico.'},
+    {p:'O que é a "regra das 3 mensagens" em comunicação de crise?',o:['Enviar 3 comunicados por dia','Definir 3 mensagens-chave e repeti-las em todas as declarações','Comunicar para 3 audiências simultaneamente','Esperar 3 dias antes de se pronunciar'],r:1,e:'3 mensagens centrais repetidas criam alinhamento e evitam contradições entre porta-vozes.'},
+    {p:'Como comunicar uma crise internamente de forma eficaz?',o:['Esperar a crise resolver','Comunicar antes ou junto ao externo, com mais detalhes e tom pastoral','Comunicar o mínimo possível','Deixar os membros descobrirem pelas redes'],r:1,e:'Membros que descobrem pela imprensa antes de um comunicado interno se sentem traídos pela liderança.'},
+    {p:'Jornalista pergunta algo que você não sabe. O que fazer?',o:['"Sem comentários"','Improvisar resposta plausível','Confirmar o que sabe e comprometer prazo de retorno','Encerrar a entrevista'],r:2,e:'"Sem comentários" frequentemente implica ocultação. Admitir o que não sabe e dar prazo demonstra honestidade.'}
+  ]},
+  et:{t:'Ética e governança',q:[
+    {p:'Prática que mais reduz risco de irregularidades financeiras?',o:['Reuniões mensais de liderança','Auditoria interna anual com comitê independente e relatórios públicos','Confiança na integridade dos líderes','Controle exclusivo do tesoureiro'],r:1,e:'Auditoria independente com transparência pública é o mecanismo mais robusto contra irregularidades.'},
+    {p:'O que é um canal de denúncia eficaz no contexto da IASD?',o:['E-mail do pastor local','Canal anônimo gerenciado por instância acima da denunciada','Caixa de sugestões na entrada','Reunião presencial com a liderança'],r:1,e:'Canais eficazes são anônimos e gerenciados por instância hierarquicamente superior à denunciada.'},
+    {p:'Como o conflito de interesses gera risco reputacional?',o:['Não gera — líderes são pessoas de fé','Quando líderes beneficiam a si mesmos sem declaração e abstinência','Apenas em grandes valores financeiros','Somente em contextos empresariais'],r:1,e:'Conflito de interesses não declarado cria percepção de corrupção quando descoberto.'},
+    {p:'Principal fator de risco em crises com menores de idade?',o:['Cobertura da imprensa local','Subnotificação e proteção ao acusado em detrimento das vítimas','Número de vítimas','Localização geográfica'],r:1,e:'O maior amplificador de crises de abuso é o encobrimento institucional. Vítimas têm prioridade absoluta.'},
+    {p:'Pastor com histórico de denúncias em outra associação é indicado. O que fazer?',o:['Aceitar — foi eleito','Aceitar após observação','Solicitar histórico disciplinar e investigar antes de aceitar','Recusar sem investigar'],r:2,e:'Due diligence é obrigatória. Aceitar sem investigar o histórico é negligência institucional.'}
+  ]}
+};
+let qAt=null,qI=0,qAc=0;
+function startQ(k){qAt=QZ[k];qI=0;qAc=0;hd('tr-m');sh('tr-q');document.getElementById('qt').textContent=qAt.t;renderQ();}
+function renderQ(){
+  const q=qAt.q[qI];
+  document.getElementById('qp').textContent=`Questão ${qI+1} de ${qAt.q.length}`;
+  document.getElementById('qb').style.width=(qI/qAt.q.length*100)+'%';
+  document.getElementById('qq').textContent=q.p;
+  hd('qf');hd('qn');hd('qe');
+  document.getElementById('qo').innerHTML=q.o.map((o,i)=>`<div class="qo" onclick="respQ(${i})">${String.fromCharCode(65+i)}) ${esc(o)}</div>`).join('');
+}
+function respQ(idx){
+  const q=qAt.q[qI];
+  document.querySelectorAll('.qo').forEach(o=>o.classList.add('ds'));
+  if(idx===q.r){document.querySelectorAll('.qo')[idx].classList.add('ok');qAc++;}
+  else{document.querySelectorAll('.qo')[idx].classList.add('no');document.querySelectorAll('.qo')[q.r].classList.add('sc');}
+  const fb=document.getElementById('qf');fb.style.display='block';
+  if(idx===q.r){fb.style.background='var(--green-light)';fb.style.borderColor='rgba(26,74,46,.2)';fb.style.color='var(--green)';}
+  else{fb.style.background='var(--red-light)';fb.style.borderColor='rgba(139,26,26,.2)';fb.style.color='var(--red)';}
+  fb.innerHTML=`<strong>${idx===q.r?'✓ Correto!':'✗ Incorreto.'}</strong> ${esc(q.e)}`;
+  if(qI<qAt.q.length-1)sh('qn');
+  else{document.getElementById('qb').style.width='100%';const fn=document.getElementById('qe');fn.style.display='inline-flex';fn.innerHTML=`<i class="ti ti-check" aria-hidden="true"></i> Concluir (${qAc}/${qAt.q.length} acertos)`;}
+}
+function nextQ(){qI++;renderQ();}
+function voltarTr(){hd('tr-q');sh('tr-m');}
+
+
+// ── SIDEBAR TOGGLE & RESPONSIVE ──────────────────────────────────────────
+function toggleSidebar(){
+  const sb=document.querySelector('.sidebar');
+  const ov=document.getElementById('sidebar-overlay');
+  const isMobile=window.innerWidth<=900;
+  if(isMobile){
+    const isOpen=!sb.classList.contains('collapsed');
+    if(isOpen){sb.classList.add('collapsed');ov.classList.remove('on');}
+    else{sb.classList.remove('collapsed');ov.classList.add('on');}
+  }else{
+    sb.classList.toggle('collapsed');
+    localStorage.setItem('sbCollapsed',sb.classList.contains('collapsed'));
+  }
+}
+
+function toggleEduPanel(){
+  const isEdu=document.getElementById('cr-t').value.includes('educacional');
+  document.getElementById('edu-panel').style.display=isEdu?'block':'none';
+}
+
+function initSidebar(){
+  const isMobile=window.innerWidth<=900;
+  if(isMobile){
+    document.querySelector('.sidebar').classList.add('collapsed');
+    document.querySelectorAll('.mobile-toggle').forEach(b=>b.style.display='flex');
+  }else{
+    if(localStorage.getItem('sbCollapsed')==='true')
+      document.querySelector('.sidebar').classList.add('collapsed');
+  }
+}
+
+window.addEventListener('resize',()=>{
+  const isMobile=window.innerWidth<=900;
+  const sb=document.querySelector('.sidebar');
+  const ov=document.getElementById('sidebar-overlay');
+  if(isMobile){
+    document.querySelectorAll('.mobile-toggle').forEach(b=>b.style.display='flex');
+  }else{
+    document.querySelectorAll('.mobile-toggle').forEach(b=>b.style.display='none');
+    ov.classList.remove('on');
+    if(localStorage.getItem('sbCollapsed')==='true')sb.classList.add('collapsed');
+    else sb.classList.remove('collapsed');
+  }
+});
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────
+function updDb(){
+  const rs=S.h,cr=rs.filter(h=>h.nv==='CRÍTICO'||h.nv==='ALTO');
+  document.getElementById('m0').textContent=rs.length;
+  document.getElementById('m1').textContent=cr.length;
+  document.getElementById('m2').textContent='R$ '+S.imp.toLocaleString('pt-BR');
+  updM3();
+  if(rs.length>0){
+    const bc={CRÍTICO:'b-c',ALTO:'b-a',MÉDIO:'b-m',BAIXO:'b-b'};
+    const cc={CRÍTICO:'#E24B4A',ALTO:'#EF9F27',MÉDIO:'#378ADD',BAIXO:'#639922'};
+    document.getElementById('dh').innerHTML=rs.slice(-5).reverse().map(h=>`<div class="rr"><div class="rd" style="background:${cc[h.nv]||'#378ADD'}"></div><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.ev||'—')}</div><div style="font-size:11px;color:var(--ink4)">${esc(h.reg||'')} · ${h.dt}</div></div><span class="badge ${bc[h.nv]||'b-m'}">${h.nv||'—'}</span></div>`).join('');
+  }
+  const todos=[...S.L[0],...S.L[1],...S.L[2]];
+  if(todos.length>0){sh('dl-card');document.getElementById('dl-lista').innerHTML=todos.map(x=>{let h='';try{h=new URL(x.u).hostname;}catch(e){}return `<div class="lc"><i class="ti ti-link" aria-hidden="true" style="color:var(--gold);flex-shrink:0;font-size:14px"></i><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.l||x.u)}</a><span style="font-size:10px;color:var(--ink4);font-family:var(--mono);flex-shrink:0">${esc(h)}</span></div>`}).join('');}
+  else hd('dl-card');
+}
+
+initKW();
+initSidebar();
+</script>
+</body>
+</html>
